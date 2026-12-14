@@ -31,10 +31,10 @@ aber den Identifier (= WP-User-ID) bzw. die E-Mail-Adresse, die dieses Modul set
 | Schlüssel | Standard | Bedeutung |
 |---|---|---|
 | `enabled` | aus | Modul aktiv. Aus → kein Script im Frontend. |
-| `hmac_token` | – | Passwortfeld. Leer speichern behält den gespeicherten Wert, „Gespeicherten Token entfernen“ löscht ihn. Wird nie ausgegeben, der Tab zeigt nur „gespeichert“ / „nicht gesetzt“. Ohne Token wird keine Identität übertragen. |
+| `hmac_token` | – | Passwortfeld. Leer speichern behält den gespeicherten Wert, „Gespeicherten Token entfernen“ löscht ihn (ein neu eingetragener Token hat Vorrang vor der Checkbox). Wird nie ausgegeben, der Tab zeigt nur „gespeichert“ / „nicht gesetzt“. Ohne Token wird keine Identität übertragen. |
 | `send_cart` | an | Warenkorb als Attribut `warenkorb` übertragen. |
 | `embed_widget` | aus | „Chatwoot-Widget über DT Woohoo einbinden“. |
-| `base_url` | – | Adresse der Chatwoot-Installation, nur `https`, ohne abschließenden Slash. |
+| `base_url` | – | Adresse der Chatwoot-Installation, nur `https`, ohne abschließenden Slash. Eine ungültige Eingabe (ohne Schema, `http://`) wird abgelehnt: Fehlermeldung, der bisherige Wert bleibt. |
 | `website_token` | – | Website-Token, nur `[A-Za-z0-9]`. |
 
 **Komfortfeld „Widget-Code einfügen“:** Wird beim Speichern nach `BASE_URL = "…"` /
@@ -79,7 +79,7 @@ ausgelieferten HTML der Startseite, im Repo nicht vorhanden):
 Voraussetzung: *Basis-URL* und *Website-Token* gesetzt (sonst bleibt `embedWidget` aus).
 
 1. **Doppel-Schutz:** Existiert `window.$chatwoot` oder `window.chatwootSDK`, steckt ein
-   Script mit `/packs/js/sdk.js` im DOM, oder enthält ein Inline-Script `chatwootSDK`
+   Script mit `/packs/js/sdk.js` im DOM, oder enthält ein Inline-Script `chatwootSDK.run(` und `websiteToken`
    (auch als verzögertes `text/rocketlazyloadscript` bzw. von einem Consent-Tool
    blockiert), lädt DT Woohoo **nichts** nach und schreibt eine Warnung in die Konsole.
    Den letzten Fall gibt es wegen WP Rocket: Das externe Snippet ist beim Start unseres
@@ -121,7 +121,8 @@ Seite (aus Rocket-Cache, für alle gleich)
              $chatwoot.setCustomAttributes({ warenkorb: "2× Bratwurst (500 g), 1× …" })
              erneut bei added_to_cart, removed_from_cart, updated_cart_totals,
              wc_fragments_refreshed (jQuery), wc-blocks_*_cart, Klick auf button.ptocart
-             – mit ca. 1 s Debounce
+             – mit ca. 1 s Debounce. jQuery ist im Shop von WP Rocket bis zur ersten
+             Interaktion verzögert; die jQuery-Events werden gebunden, sobald es da ist.
 ```
 
 Einzelheiten:
@@ -137,7 +138,10 @@ Einzelheiten:
 - **Kundenwechsel am selben Gerät:** Ist ein anderer Kunde eingeloggt als in
   `woohoo_cw_uid` gespeichert, wird zuerst `reset()` aufgerufen und `setUser` beim
   nächsten `chatwoot:ready` gesetzt (Chatwoot lädt das Widget nach `reset()` neu).
-- **Warenkorb:** Produktname plus Variantenwerte in Klammern, max. 1000 Zeichen.
+- **Warenkorb:** Menge (auch Dezimalmengen, z. B. „0,5×“), Produktname plus Variantenwerte in Klammern, max. 1000 Zeichen.
+  Direkt nach einem neuen `setUser` wird der Warenkorb erst nach ca. 2 s gesendet: Chatwoot
+  identifiziert bzw. merged den Kontakt asynchron, ein sofort gesendetes Attribut könnte sonst
+  am alten, anonymen Kontakt landen.
   Unveränderte Werte werden pro Browser-Tab nicht erneut gesendet (`sessionStorage`
   `woohoo_cw_cart`). Auch anonyme Besucher bekommen das Attribut. Die Store API wird
   dabei nur abgefragt, wenn WooCommerce den Warenkorb per Cookie als nicht leer

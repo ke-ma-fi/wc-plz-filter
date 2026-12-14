@@ -101,17 +101,21 @@ final class Woohoo_Chatwoot {
         $current = get_option( self::OPTION, [] );
         $current = array_merge( self::defaults(), is_array( $current ) ? $current : [] );
 
-        // HMAC token: blank keeps the stored value, explicit checkbox removes it.
+        // HMAC token: blank keeps the stored value, the checkbox removes it.
+        // A newly typed token wins over the checkbox (token rotation).
         $hmac_token = (string) $current['hmac_token'];
         $raw_token  = trim( (string) ( $input['hmac_token'] ?? '' ) );
-        if ( ! empty( $input['hmac_token_clear'] ) ) {
-            $hmac_token = '';
-        } elseif ( $raw_token !== '' ) {
+        if ( $raw_token !== '' ) {
             // Chatwoot tokens are alphanumeric; drop anything else.
-            $hmac_token = preg_replace( '/[^A-Za-z0-9_\-]/', '', $raw_token );
+            $hmac_token = (string) preg_replace( '/[^A-Za-z0-9_\-]/', '', $raw_token );
+        } elseif ( ! empty( $input['hmac_token_clear'] ) ) {
+            $hmac_token = '';
         }
 
-        $base_url      = self::sanitize_base_url( (string) ( $input['base_url'] ?? '' ) );
+        $raw_base_url = trim( (string) ( $input['base_url'] ?? '' ) );
+        $base_url     = self::sanitize_base_url( $raw_base_url );
+        $base_url_bad = $raw_base_url !== '' && $base_url === '';
+
         $website_token = self::sanitize_website_token( (string) ( $input['website_token'] ?? '' ) );
 
         $widget_code = trim( (string) ( $input['widget_code'] ?? '' ) );
@@ -119,7 +123,8 @@ final class Woohoo_Chatwoot {
             $parsed = self::parse_widget_code( $widget_code );
 
             if ( $parsed['base_url'] !== '' ) {
-                $base_url = $parsed['base_url'];
+                $base_url     = $parsed['base_url'];
+                $base_url_bad = false; // the pasted code supplied a valid one
             }
             if ( $parsed['website_token'] !== '' ) {
                 $website_token = $parsed['website_token'];
@@ -139,6 +144,13 @@ final class Woohoo_Chatwoot {
             } else {
                 add_settings_error( self::OPTION, 'widget_code_ok', 'Widget-Code erkannt: Basis-URL und Website-Token wurden übernommen.', 'success' );
             }
+        }
+
+        // Invalid URL (no scheme, http://, ...): keep the stored value and say so,
+        // instead of silently emptying the field. An empty field clears it.
+        if ( $base_url_bad ) {
+            $base_url = (string) $current['base_url'];
+            add_settings_error( self::OPTION, 'base_url_invalid', 'Basis-URL ungültig – nur vollständige https://-Adressen sind erlaubt. Der bisherige Wert bleibt erhalten.', 'error' );
         }
 
         return [

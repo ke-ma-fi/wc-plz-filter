@@ -22,6 +22,7 @@
   var CART_KEY = "woohoo_cw_cart";        // sessionStorage: zuletzt gesendeter Warenkorb-Text
   var CART_DEBOUNCE_MS = 1000;
   var CART_MAX_LENGTH = 1000;             // Zeichen; längere Warenkörbe werden gekürzt
+  var SET_USER_SETTLE_MS = 2000;          // Wartezeit nach setUser, bis der Kontakt-Merge durch ist
 
   var storeApiBase = String(C.storeApiUrl || "/wp-json/wc/store/v1").replace(/\/$/, "");
 
@@ -67,7 +68,11 @@
       var s = scripts[i];
       var src = s.getAttribute("src") || s.getAttribute("data-rocket-src") || s.getAttribute("data-src") || "";
       if (src.indexOf("/packs/js/sdk.js") !== -1) return true;
-      if (!src && s.text && s.text.indexOf("chatwootSDK") !== -1) return true;
+      // Nur das typische Snippet ("chatwootSDK.run(" + "websiteToken"), nie unser
+      // eigener Code – falls ein Optimizer chatwoot.js inline einbettet.
+      var text = !src && s.text ? s.text : "";
+      if (text && text.indexOf("chatwootSDK.run(") !== -1 && text.indexOf("websiteToken") !== -1 &&
+          text.indexOf("woohooChatwoot") === -1) return true;
     }
     return false;
   }
@@ -138,6 +143,17 @@
     }
   }
 
+  // Mengen können Dezimalzahlen sein (Ware nach Gewicht) – nicht abschneiden.
+  function formatQuantity(q) {
+    var n = Number(q);
+    if (!isFinite(n) || n <= 0) return "1";
+    try {
+      return n.toLocaleString("de-DE", { maximumFractionDigits: 3 });
+    } catch (e) {
+      return String(Math.round(n * 1000) / 1000).replace(".", ",");
+    }
+  }
+
   function formatCart(cart) {
     if (!cart || !Array.isArray(cart.items) || !cart.items.length) return "leer";
     var parts = cart.items.map(function (item) {
@@ -147,7 +163,7 @@
           .filter(Boolean).join(", ");
         if (v) name += " (" + v + ")";
       }
-      return (parseInt(item.quantity, 10) || 1) + "\u00d7 " + name; // "2× Name"
+      return formatQuantity(item.quantity) + "\u00d7 " + name; // "2× Name", "0,5× Name"
     });
     var text = parts.join(", ");
     if (text.length > CART_MAX_LENGTH) text = text.slice(0, CART_MAX_LENGTH - 1) + "\u2026";
@@ -193,27 +209,36 @@
 
   var cartEventsBound = false;
   var jqueryBound = false;
+  var jqueryPoll = null;
 
-  // jQuery kann von WP Rocket verzögert sein – darum erst binden, wenn es da
-  // ist, und ein paar Mal nachfassen.
-  function bindJqueryEvents(triesLeft) {
-    if (jqueryBound) return;
-    if (window.jQuery) {
-      jqueryBound = true;
-      window.jQuery(document.body).on(
-        "added_to_cart removed_from_cart updated_cart_totals wc_fragments_refreshed",
-        scheduleCartSync
-      );
-      return;
-    }
-    if (triesLeft > 0) setTimeout(function () { bindJqueryEvents(triesLeft - 1); }, 1000);
+  function tryBindJquery() {
+    if (jqueryBound || !window.jQuery) return jqueryBound;
+    jqueryBound = true;
+    if (jqueryPoll) { clearInterval(jqueryPoll); jqueryPoll = null; }
+    window.jQuery(document.body).on(
+      "added_to_cart removed_from_cart updated_cart_totals wc_fragments_refreshed",
+      scheduleCartSync
+    );
+    return true;
+  }
+
+  // WP Rocket "Delay JS" lädt jQuery erst nach der ersten Interaktion – das kann
+  // beliebig spät sein (z. B. wenn DT Woohoo das Widget selbst und damit
+  // unverzögert einbindet). Darum ohne Zeitlimit nachfassen, bis jQuery da ist:
+  // ein Property-Check pro Sekunde, plus sofort nach Rockets Nachladen.
+  function bindJqueryEvents() {
+    if (tryBindJquery()) return;
+    jqueryPoll = setInterval(tryBindJquery, 1000);
+    window.addEventListener("load", tryBindJquery);
+    window.addEventListener("rocket-allScriptsLoaded", tryBindJquery);
+    document.addEventListener("rocket-allScriptsLoaded", tryBindJquery);
   }
 
   function bindCartEvents() {
     if (cartEventsBound || !C.sendCart) return;
     cartEventsBound = true;
 
-    bindJqueryEvents(15);
+    bindJqueryEvents();
 
     // WC Blocks (wie im Cart-Indicator)
     document.addEventListener("wc-blocks_added_to_cart", scheduleCartSync);
@@ -275,7 +300,14 @@
           identifier_hash: data.identifier_hash
         });
         storageSet("localStorage", UID_KEY, String(data.identifier));
-        syncCart(!storedUid); // nach neuem setUser immer senden
+        if (storedUid) {
+          syncCart(false);
+        } else {
+          // Neues setUser: Chatwoot identifiziert/merged den Kontakt asynchron.
+          // Den Warenkorb erst danach senden, sonst landet er ggf. am alten,
+          // anonymen Kontakt. Dann immer senden (force), auch wenn unverändert.
+          setTimeout(function () { syncCart(true); }, SET_USER_SETTLE_MS);
+        }
         bindCartEvents();
         return;
       }

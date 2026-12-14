@@ -80,6 +80,7 @@ final class Woohoo_Module_Chatwoot implements Woohoo_Module_Interface {
                         </p>
                         <?php if ( $has_token ) : ?>
                             <label><input type="checkbox" name="<?php echo esc_attr( $opt ); ?>[hmac_token_clear]" value="1" /> Gespeicherten Token entfernen</label>
+                            <p class="description">Wird oben ein neuer Token eingetragen, ersetzt er den alten; die Checkbox wird dann ignoriert.</p>
                         <?php endif; ?>
                     </td>
                 </tr>
