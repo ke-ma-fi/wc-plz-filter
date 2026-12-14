@@ -12,9 +12,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   higher version. Never reuse or lower a version: the per-version routines
   (`maybe_upgrade()`, WP Rocket purge, asset cache busting) key on it.
 - **One version per release**, i.e. per merge into `main` (= production
-  deploy). Integration happens on `base`; the version is bumped once for the
+  deploy). Several changes that should ship together are collected on a
+  short-lived `release/x.y.z` branch; the version is bumped once for the
   whole release.
-- Every release gets an entry here and a git tag `vX.Y.Z` on the merge commit
+- Every release gets an entry here and a git tag `vX.Y.Z` on its commit in
+  `main`
   (see [docs/RUNBOOK.md](docs/RUNBOOK.md), release checklist).
 - Patch (`x.y.Z`) for fixes, minor (`x.Y.0`) for new features or behaviour
   changes, major only for breaking changes such as an internal rename (see
@@ -39,6 +41,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The "WP Rocket-Cache leeren" button now returns to the tab it was clicked on
   (Zusatz-Features or Chatwoot).
+- Release workflow: the long-lived integration branch `base` is gone. PRs go
+  into `main` and are squash-merged; changes that ship together are collected
+  on a short-lived `release/x.y.z` branch that is deleted after the release.
+  CI runs on PRs into `main` and `release/**` (see docs/RUNBOOK.md).
 
 ## [2.13.1] – 2026-11-11
 

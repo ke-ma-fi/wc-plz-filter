@@ -64,7 +64,7 @@ There is no packaged release. The plugin lives in `wp-content/plugins/wc-plz-fil
 
 ## Deploy & operations
 
-Every push to `main` is a production deploy: GitHub sends a signed push webhook to `/wp-json/wc-plz/v1/webhook`, and the plugin downloads the branch archive and installs it over the active plugin folder. Changes therefore go through pull requests (integration branch `base` → `main`), CI (`php -l` on PHP 8.0–8.3, `node --check`, version check) must be green, and the version must be bumped.
+Every push to `main` is a production deploy: GitHub sends a signed push webhook to `/wp-json/wc-plz/v1/webhook`, and the plugin downloads the branch archive and installs it over the active plugin folder. Changes therefore go through pull requests into `main` (squash-merged; several changes can be collected on a short-lived `release/x.y.z` branch), CI (`php -l` on PHP 8.0–8.3, `node --check`, version check) must be green, and the version must be bumped.
 
 The activation hook never fires for webhook updates. Instead, once per version, `WC_PLZ_Filter::maybe_upgrade()` runs a lightweight upgrade step: it updates the stats table only when its schema version changed (otherwise it just makes sure the daily cleanup cron exists) and removes a stray payment-reminder cron while dev mode is on. It never schedules the payment-reminder cron (going live stays an explicit settings save) and never changes role capabilities; the full install routine (`WC_PLZ_Filter::install()`) runs on activation only. Separately, the updater grants `manage_woohoo_updates` to administrators once per version, and the WP Rocket cache is purged once per version.
 

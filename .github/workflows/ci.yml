@@ -1,12 +1,12 @@
-# Pflicht-Checks für main/base. Job-Namen nicht umbenennen: sie sind im
+# Pflicht-Checks für main (und PRs in release/*-Sammelbranches). Job-Namen nicht umbenennen: sie sind im
 # GitHub-Ruleset als "required status checks" eingetragen (siehe docs/RUNBOOK.md).
 name: CI
 
 on:
   pull_request:
-    branches: [ main, base ]
+    branches: [ main, 'release/**' ]
   push:
-    branches: [ main, base ]
+    branches: [ main ]
 
 permissions:
   contents: read

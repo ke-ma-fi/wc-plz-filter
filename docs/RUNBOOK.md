@@ -14,7 +14,9 @@ diesen Link bzw. einen Ausdruck von Abschnitt 5 **vorab** geben – im Notfall i
 
 ## 1. Wie ein Deploy funktioniert
 
-1. Änderung als Pull Request (PR) gegen `main` (Integrations-Branch `base` → PR `base` → `main`).
+1. Änderung als Pull Request (PR) gegen `main`, Merge per **Squash** (keine Merge-Commits). Mehrere
+   Änderungen für ein gemeinsames Release: Branch `release/x.y.z` ab `main`, Feature-PRs dort
+   hinein, dann `release/x.y.z` → `main` und den Release-Branch danach löschen.
 2. CI prüft den PR (siehe [CI-Checks](#ci-checks)). Erst wenn alles grün ist, mergen.
 3. Der Merge ist ein Push auf `main` → GitHub schickt den Push-Webhook an
    `https://<shop>/wp-json/wc-plz/v1/webhook`.
@@ -79,11 +81,11 @@ Settings → **Rules → Rulesets** → New ruleset → **New branch ruleset**:
     - `php-lint (PHP 8.3)`
     - `js-check`
     - `version`
-- Optional ein zweites, gleiches Ruleset für `base`.
+- Optional unter **Allowed merge methods** nur *Squash* (und ggf. *Rebase*) zulassen.
 
 ### CI-Checks
 
-Workflow `.github/workflows/ci.yml`, läuft bei PRs gegen `main`/`base` und Pushes auf `main`/`base`:
+Workflow `.github/workflows/ci.yml`, läuft bei PRs gegen `main` und `release/**` sowie bei Pushes auf `main`:
 
 - `php-lint (PHP x.y)` – `php -l` auf alle PHP-Dateien, PHP 8.0–8.3.
 - `js-check` – `node --check` auf `assets/js/*.js`.
@@ -104,17 +106,22 @@ Job-Namen nicht umbenennen, sonst greifen die Pflicht-Checks im Ruleset nicht me
 3. `bin/check-version.sh origin/main` lokal grün.
 4. PR gegen `main`, CI grün, mergen → Deploy läuft automatisch.
 5. Im Update-Log (bzw. GitHub „Recent Deliveries“) prüfen: neue Version angekommen?
-6. Tag setzen: `git tag -a v<version> -m "v<version>" <merge-commit> && git push origin v<version>`
+6. Tag setzen: `git tag -a v<version> -m "v<version>" <commit-auf-main> && git push origin v<version>`
    (Tag-Pushes lösen kein Update aus, die Antwort ist `skipped`).
 
 **Jeder PR nach `main` braucht einen Versions-Bump** (Check `version`) – auch ein reiner Doku-PR.
 Und jeder Merge nach `main` ist ein Deploy, auch wenn sich nur Doku geändert hat. Doku-Änderungen
-deshalb in `base` sammeln und mit dem nächsten Release nach `main` bringen.
+deshalb im nächsten Feature- oder Release-Branch mitnehmen statt als eigenen PR.
 
-**Nach einem Hotfix direkt nach `main`** (PR von einem Branch ab `main`, z. B. 2.13.0 → 2.13.1):
-`main` zurück nach `base` mergen, **bevor** der nächste Release-PR `base` → `main` geöffnet wird,
-und die Version in `base` über die des Hotfixes heben. Sonst schlägt der Check `version` fehl (bzw.
-der Release-PR hat Konflikte in den Versionszeilen).
+**Release-Branch nach dem Squash löschen.** Ein Squash-Commit auf `main` hat nur einen Parent: Git
+weiß danach nicht, dass der Release-Branch schon in `main` steckt. Wird der Branch weiterverwendet,
+hat der nächste PR nach `main` Konflikte (so geschehen mit dem früheren Integrations-Branch `base`
+bei 2.14.0). Für das nächste Release einen neuen Branch ab dem aktuellen `main` anlegen.
+
+**Hotfix während ein Release-Branch offen ist:** Hotfix als eigener PR nach `main` (Version
+erhöhen), danach den Release-Branch auf `main` rebasen (`git rebase origin/main`, dann
+`git push --force-with-lease`) und seine Version über die des Hotfixes heben. Sonst schlägt der
+Check `version` fehl bzw. der Release-PR hat Konflikte in den Versionszeilen.
 
 ---
 
