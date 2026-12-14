@@ -20,6 +20,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   changes, major only for breaking changes such as an internal rename (see
   [docs/NAMING.md](docs/NAMING.md)).
 
+## [2.14.0] – 2026-12-14
+
+### Added
+
+- Chatwoot module (`Woohoo_Chatwoot`, admin tab "Chatwoot", script
+  `assets/js/chatwoot.js`, option `woohoo_chatwoot`, settings group
+  `woohoo_chatwoot_group`). Logged-in customers are identified to the Chatwoot
+  widget via HMAC-verified `setUser` (WP user ID, e-mail, billing name) through
+  the AJAX action `woohoo_chatwoot_identity`; the cart is sent as contact
+  attribute `warenkorb` and refreshed on cart changes. Optionally embeds the
+  widget itself, with a guard against loading it twice next to an externally
+  embedded widget. Cache-safe: no visitor data or token in HTML/localized data,
+  no identity request for anonymous visitors. Off by default. See
+  [docs/chatwoot.md](docs/chatwoot.md).
+
+### Changed
+
+- The "WP Rocket-Cache leeren" button now returns to the tab it was clicked on
+  (Zusatz-Features or Chatwoot).
+
 ## [2.13.1] – 2026-11-11
 
 ### Fixed
@@ -31,7 +51,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   never included); keywords are filterable via
   `woohoo_po_post_method_keywords`.
 
-## [2.13.0] – unreleased
+## [2.13.0] – 2026-11-03
 
 Deploy-safety and hardening release following the October 2026 review
 (roadmap items A1–A6, B1–B5, C1–C5 in [docs/ROADMAP.md](docs/ROADMAP.md)).
@@ -128,4 +148,6 @@ The version history also went *down* twice (2.9.0 → 2.8.0 on 2026-06-22 and
 2.8.2 → 2.8.1 on 2026-06-23, both through reverts) — the reason for the
 "only up" rule above.
 
-[2.13.0]: https://github.com/ke-ma-fi/wc-plz-filter/compare/main...base
+[2.14.0]: https://github.com/ke-ma-fi/wc-plz-filter/compare/v2.13.1...v2.14.0
+[2.13.1]: https://github.com/ke-ma-fi/wc-plz-filter/compare/v2.13.0...v2.13.1
+[2.13.0]: https://github.com/ke-ma-fi/wc-plz-filter/releases/tag/v2.13.0

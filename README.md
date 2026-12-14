@@ -1,6 +1,6 @@
 # DT Woohoo
 
-WooCommerce extensions for the online shop of Metzgerei Fischer. At its core is a **postal-code (PLZ) popup** that lets customers pick a delivery mode; based on that choice the shop filters products, enforces the matching cart rules and pre-fills the checkout. Around it sit a PLZ statistic, an automatic payment reminder with a central mail log, a Merkliste (wishlist), a cart indicator, a packing list for staff (Produktübersicht) and a GitHub webhook auto-updater.
+WooCommerce extensions for the online shop of Metzgerei Fischer. At its core is a **postal-code (PLZ) popup** that lets customers pick a delivery mode; based on that choice the shop filters products, enforces the matching cart rules and pre-fills the checkout. Around it sit a PLZ statistic, an automatic payment reminder with a central mail log, a Merkliste (wishlist), a cart indicator, a packing list for staff (Produktübersicht), a Chatwoot live-chat integration and a GitHub webhook auto-updater.
 
 The plugin runs in production in exactly one shop. It is deployed by merging into `main` (see [Deploy & operations](#deploy--operations)) — there is no release `.zip` and no wordpress.org listing.
 
@@ -28,6 +28,7 @@ The plugin runs in production in exactly one shop. It is deployed by merging int
 - **Merkliste (wishlist)** – LocalStorage-based product list with a heart icon on product tiles and a floating widget button + popover; no account required
 - **Cart-Indicator** – outline in the accent colour around a tile's add-to-cart button when that product (or one of its variations) is already in the cart
 - **Produktübersicht (Packliste)** – native, password-protected page that consolidates open orders' line items by product for warehouse staff, split into "Lokal" (by delivery date) and "Postversand" views
+- **Chatwoot** – passes logged-in customers' identity (HMAC-verified) and the current cart to the Chatwoot live-chat widget; can optionally embed the widget itself
 - **Auto-update** – signed GitHub push webhook installs the configured branch; manual "Jetzt aktualisieren" button and update log
 - **Admin PLZ tester** – check any postcode against detected zones right in the dashboard
 - **Developer reset** – one-click reset of your own browser's delivery-mode cookie for testing
@@ -201,6 +202,17 @@ Navigate to **WooCommerce → DT Woohoo → Zusatz-Features** to enable the **Pr
 
 For the full access model, page provisioning behaviour, and REST API reference (endpoint, request/response shape, auth model for integrating from other apps), see [docs/product-overview.md](docs/product-overview.md).
 
+## Chatwoot
+
+Navigate to **WooCommerce → DT Woohoo → Chatwoot** (off by default). The module tells the self-hosted Chatwoot live chat who is writing and what is in their cart:
+
+- **Identity:** for logged-in customers the browser fetches `identifier` (WP user ID), `identifier_hash` (HMAC-SHA256 with the inbox's HMAC token), e-mail and name (billing name, falling back to the display name) from the AJAX action `woohoo_chatwoot_identity` and calls `$chatwoot.setUser()`. Anonymous visitors trigger no identity request. After a logout the Chatwoot conversation is reset, so the next person on the same device does not see it.
+- **Cart:** the cart is read from the WooCommerce Store API and stored as the contact attribute `warenkorb` ("2× Produkt, 1× …", empty = "leer"); it is re-sent on cart changes (debounced).
+- **Embedding:** by default the module attaches to a widget embedded elsewhere (the shop currently embeds it via an inline footer snippet outside this plugin). With "Chatwoot-Widget über DT Woohoo einbinden" it loads the widget itself; a double-load guard keeps it from loading a second widget if one is already embedded.
+- **Caching:** the HTML and the localized script data contain only static values — never the HMAC token or visitor data. The pasted widget code in the settings is only parsed for base URL and website token and is never stored.
+
+For setup in Chatwoot, settings, data flow, the current external embedding and the test plan, see [docs/chatwoot.md](docs/chatwoot.md).
+
 ---
 
 ## Developer Reset
@@ -211,6 +223,6 @@ The **Entwickler-Reset** button under WooCommerce → DT Woohoo → Liefermodus 
 
 **Deactivating** the plugin removes its cron events and takes its capabilities away from the roles (`manage_plz_filter` from administrators and shop managers, `manage_woohoo_updates` from administrators) but keeps all data. Capabilities granted to individual users (e.g. `manage_woohoo_updates` via "Update-Rechte vergeben") stay on those users until the plugin is deleted.
 
-**Deleting** the plugin in WordPress (*Plugins → Delete*) runs `uninstall.php` and **irreversibly removes all plugin data**: every option (settings, webhook secret, logs incl. the Mail-Log), the `wp_wc_plz_events` statistics table, the plugin's transients, the `manage_plz_filter` / `manage_woohoo_updates` capabilities (from roles and individual users), its cron events and the auto-provisioned Produktübersicht page. Only the `reminded_pending_payment` order meta is kept as order history.
+**Deleting** the plugin in WordPress (*Plugins → Delete*) runs `uninstall.php` and **irreversibly removes all plugin data**: every option (settings, webhook secret, Chatwoot HMAC token, logs incl. the Mail-Log), the `wp_wc_plz_events` statistics table, the plugin's transients, the `manage_plz_filter` / `manage_woohoo_updates` capabilities (from roles and individual users), its cron events and the auto-provisioned Produktübersicht page. Only the `reminded_pending_payment` order meta is kept as order history.
 
 To take the plugin out of service temporarily — e.g. after a fatal error — deactivate it or rename its folder via FTP, never delete it (see the [Runbook](https://github.com/ke-ma-fi/wc-plz-filter/blob/main/docs/RUNBOOK.md)).
