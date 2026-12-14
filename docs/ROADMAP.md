@@ -117,7 +117,7 @@ was danach noch offen ist, steht unter [Offen nach 2.13.0](#offen-nach-2130).
 - [ ] **GitHub-Ruleset für `main` anlegen** – nur der Repo-Owner kann das (Anleitung: RUNBOOK
   Abschnitt 2; Pflicht-Checks `php-lint (PHP 8.0)`…`(PHP 8.3)`, `js-check`, `version`, ohne Bypass).
   Bis dahin schützt nur Disziplin vor Direkt-Pushes auf `main`.
-- [ ] **Tag `v2.13.0`** nach dem Merge `base` → `main` setzen (RUNBOOK, Release-Checkliste).
+- [x] **Tags `v2.13.0` und `v2.13.1`** gesetzt (2026-12-14, nachträglich auf die Release-Commits auf `main`).
 - [ ] **Admin-Texte an den Code angleichen** (S, PHP):
   - Zusatz-Features: „Notizblock-Icon“ → „Herz-Icon“ (`class-woohoo-module-widgets.php`).
   - Liefermodus → Entwickler-Reset: Text und Button sprechen von „Cookie & Session“, gelöscht wird
