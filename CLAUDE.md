@@ -21,8 +21,12 @@ Overview: [README.md](README.md). Planned work: [docs/ROADMAP.md](docs/ROADMAP.m
 
 ## Branches & releases
 
-- Work on a feature branch → PR into `base` (integration branch of the current
-  release) → PR `base` → `main`. Hotfixes may target `main` directly via PR.
+- Work on a feature branch off `main` → PR into `main`, merged by **squash** (or
+  fast-forward); no merge commits. Each PR into `main` is a release.
+- To ship several changes together, branch `release/x.y.z` off `main`, squash the
+  feature PRs into it, then squash it into `main` and **delete it**. Never reuse a
+  release branch after it was squashed into `main` (its history diverges → conflicts).
+  There is no long-lived integration branch (the old `base` was removed in 2.14.0).
 - **Never push to `main` directly**, never force-push it.
 - CI (`.github/workflows/ci.yml`) must be green: `php-lint (PHP 8.0..8.3)`, `js-check`, `version`.
 - Release = bump the version in **both** places (`Version:` header in `wc-plz-filter.php`

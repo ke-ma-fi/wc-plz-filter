@@ -5,7 +5,7 @@ final class WC_PLZ_Filter {
 
     use WC_PLZ_Singleton;
 
-    const VERSION         = '2.13.1';
+    const VERSION         = '2.14.0';
     const COOKIE          = 'wc_delivery_mode';
     const OPT             = 'wc_plz_filter_v2';
     const CACHE           = 'wc_plz_local_codes';
@@ -160,6 +160,9 @@ final class WC_PLZ_Filter {
         require_once WC_PLZ_FILTER_DIR . 'includes/class-woohoo-product-overview.php';
         Woohoo_Product_Overview::instance();
 
+        require_once WC_PLZ_FILTER_DIR . 'includes/class-woohoo-chatwoot.php';
+        $chatwoot = Woohoo_Chatwoot::instance();
+
         if ( is_admin() && ! wp_doing_ajax() ) {
             require_once WC_PLZ_FILTER_DIR . 'includes/admin/interface-woohoo-module.php';
             require_once WC_PLZ_FILTER_DIR . 'includes/admin/class-woohoo-admin-page.php';
@@ -169,6 +172,7 @@ final class WC_PLZ_Filter {
             require_once WC_PLZ_FILTER_DIR . 'includes/admin/class-woohoo-module-reminder.php';
             require_once WC_PLZ_FILTER_DIR . 'includes/admin/class-woohoo-module-mailer.php';
             require_once WC_PLZ_FILTER_DIR . 'includes/admin/class-woohoo-module-widgets.php';
+            require_once WC_PLZ_FILTER_DIR . 'includes/admin/class-woohoo-module-chatwoot.php';
 
             $admin_page = Woohoo_Admin_Page::instance();
             $admin_page->register_module( new Woohoo_Module_Delivery( $this ) );
@@ -177,6 +181,7 @@ final class WC_PLZ_Filter {
             $admin_page->register_module( new Woohoo_Module_Reminder( $reminder ) );
             $admin_page->register_module( new Woohoo_Module_Mailer( $mailer ) );
             $admin_page->register_module( new Woohoo_Module_Widgets() );
+            $admin_page->register_module( new Woohoo_Module_Chatwoot( $chatwoot ) );
         }
 
         // Priority 5: before anything on init that might rely on the table,
@@ -1110,7 +1115,11 @@ final class WC_PLZ_Filter {
         check_admin_referer( 'wc_plz_bust_rocket_cache' );
         self::bust_rocket_cache();
 
-        wp_safe_redirect( add_query_arg( 'wc_plz_cache_busted', '1', Woohoo_Admin_Page::tab_url( 'widgets' ) ) );
+        // Back to the tab the button sits on (Zusatz-Features or Chatwoot).
+        $tab = sanitize_key( wp_unslash( $_POST['return_tab'] ?? '' ) );
+        $tab = in_array( $tab, [ 'widgets', 'chatwoot' ], true ) ? $tab : 'widgets';
+
+        wp_safe_redirect( add_query_arg( 'wc_plz_cache_busted', '1', Woohoo_Admin_Page::tab_url( $tab ) ) );
         exit;
     }
 
@@ -1156,6 +1165,7 @@ final class WC_PLZ_Filter {
             'wc_plz_widgets_group'          => self::MANAGE_CAP, // Merkliste + Cart-Indicator
             'wc_plz_reminder_group'         => self::MANAGE_CAP,
             'woohoo_product_overview_group' => self::MANAGE_CAP,
+            'woohoo_chatwoot_group'         => self::MANAGE_CAP,
             // Strict: admins + explicitly granted users only, no manage_options shortcut.
             'wc_plz_updater_group'          => WC_PLZ_Updater::MANAGE_UPDATE_CAP,
         ];

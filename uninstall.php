@@ -40,6 +40,7 @@ delete_option( 'wc_plz_merkliste_enabled' );      // WC_PLZ_Merkliste::OPTION
 delete_option( 'wc_plz_merkliste_stats' );        // WC_PLZ_Merkliste::STATS_OPTION
 delete_option( 'wc_plz_cart_indicator_enabled' ); // WC_PLZ_Cart_Indicator::OPTION
 delete_option( 'woohoo_mail_log' );               // Woohoo_Mailer::OPT_LOG (contains customer e-mail addresses)
+delete_option( 'woohoo_chatwoot' );               // Woohoo_Chatwoot::OPTION (contains the Chatwoot HMAC token)
 
 // 3. Delete transients.
 delete_transient( 'wc_plz_local_codes' );         // WC_PLZ_Filter::CACHE
