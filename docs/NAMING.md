@@ -64,7 +64,9 @@ New code following this convention so far: `Woohoo_Admin_Page`,
 `Woohoo_Module_*`, `Woohoo_Mailer` (option `woohoo_mail_log`),
 `Woohoo_Product_Overview` and `Woohoo_PO_Aggregator` (options
 `woohoo_product_overview_*`, REST namespace `woohoo/v1`, cookie
-`woohoo_po_auth`).
+`woohoo_po_auth`), `Woohoo_Chatwoot` / `Woohoo_Module_Chatwoot` (option
+`woohoo_chatwoot`, AJAX action `woohoo_chatwoot_identity`, script handle
+`woohoo-chatwoot`).
 
 ### Accepted exception: Merkliste and Cart-Indicator
 

@@ -2,8 +2,8 @@
 /**
  * Plugin Name:  DT Woohoo
  * Plugin URI:   https://fischer.digitale-theke.com
- * Description:  WooCommerce-Erweiterungen der Metzgerei Fischer: PLZ-Popup mit Liefermodus-Produktfilter, PLZ-Statistik, Zahlungs-Erinnerung mit Mail-Log, Merkliste, Warenkorb-Anzeige, Produktübersicht und GitHub-Auto-Updater.
- * Version:      2.13.0
+ * Description:  WooCommerce-Erweiterungen der Metzgerei Fischer: PLZ-Popup mit Liefermodus-Produktfilter, PLZ-Statistik, Zahlungs-Erinnerung mit Mail-Log, Merkliste, Warenkorb-Anzeige, Produktübersicht, Chatwoot-Anbindung (Kundenidentität und Warenkorb im Live-Chat) und GitHub-Auto-Updater.
+ * Version:      2.14.0
  * Author:       Metzgerei Fischer
  * License:      Proprietary
  * License URI:  https://fischer.digitale-theke.com

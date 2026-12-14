@@ -32,6 +32,7 @@ No module adds its own `option_page_capability_*` filter any more; each
 | `wc_plz_widgets_group` | `WC_PLZ_Merkliste`, `WC_PLZ_Cart_Indicator` | `manage_options` OR `MANAGE_CAP` |
 | `wc_plz_reminder_group` | `WC_PLZ_Reminder` | `manage_options` OR `MANAGE_CAP` |
 | `woohoo_product_overview_group` | `Woohoo_Product_Overview` | `manage_options` OR `MANAGE_CAP` |
+| `woohoo_chatwoot_group` | `Woohoo_Chatwoot` | `manage_options` OR `MANAGE_CAP` |
 | `wc_plz_updater_group` | `WC_PLZ_Updater` | `WC_PLZ_Updater::MANAGE_UPDATE_CAP` only (strict) |
 
 Rule: a group mapped to `MANAGE_CAP` gets the `manage_options` shortcut, so

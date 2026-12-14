@@ -20,6 +20,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   changes, major only for breaking changes such as an internal rename (see
   [docs/NAMING.md](docs/NAMING.md)).
 
+## [2.14.0] – unreleased
+
+### Added
+
+- Chatwoot module (`Woohoo_Chatwoot`, admin tab "Chatwoot", script
+  `assets/js/chatwoot.js`, option `woohoo_chatwoot`, settings group
+  `woohoo_chatwoot_group`). Logged-in customers are identified to the Chatwoot
+  widget via HMAC-verified `setUser` (WP user ID, e-mail, billing name) through
+  the AJAX action `woohoo_chatwoot_identity`; the cart is sent as contact
+  attribute `warenkorb` and refreshed on cart changes. Optionally embeds the
+  widget itself, with a guard against loading it twice next to an externally
+  embedded widget. Cache-safe: no visitor data or token in HTML/localized data,
+  no identity request for anonymous visitors. Off by default. See
+  [docs/chatwoot.md](docs/chatwoot.md).
+
+### Changed
+
+- The "WP Rocket-Cache leeren" button now returns to the tab it was clicked on
+  (Zusatz-Features or Chatwoot).
+
 ## [2.13.0] – unreleased
 
 Deploy-safety and hardening release following the October 2026 review
